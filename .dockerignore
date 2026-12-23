@@ -1,0 +1,16 @@
+node_modules/
+data/
+dist/
+portable/
+.env*
+.dev.vars*
+.wrangler/
+*.sqlite*
+*.log
+.git
+
+*.pdf
+!public/samples/[0-3].pdf
+*.bundle
+*.pem
+*.key

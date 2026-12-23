@@ -1,0 +1,13 @@
+services:
+  margivo:
+    build: .
+    ports:
+      - "127.0.0.1:8787:8787"
+    environment:
+      MARGIVO_PASSWORD: ${MARGIVO_PASSWORD:?Set MARGIVO_PASSWORD}
+      MARGIVO_REPO: ${MARGIVO_REPO:-}
+      MARGIVO_TOKEN: ${MARGIVO_TOKEN:-}
+    volumes:
+      - library:/app/data
+volumes:
+  library:
