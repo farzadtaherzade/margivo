@@ -631,27 +631,69 @@ function App() {
           </div>
           <h2>Readest catalog</h2>
           <p>
-            Add this address in Readest → Online Library. Use your Margivo
-            login. For another device, use your server’s HTTPS address.
+            In the installed Readest app, choose + → Online Library (OPDS
+            Catalogs on iOS). Add the URL below and sign in as reader with your
+            Margivo password.
           </p>
+          {["localhost", "127.0.0.1", "[::1]"].includes(location.hostname) && (
+            <p>
+              <b>This address works only on this device.</b> On a phone, use
+              your private server’s HTTPS address ending in /opds.
+            </p>
+          )}
           <input
+            aria-label="Readest catalog URL"
             readOnly
             value={location.origin + "/opds"}
             onClick={(e) => e.currentTarget.select()}
           />
           <button
-            onClick={() =>
-              navigator.clipboard
-                .writeText(location.origin + "/opds")
-                .then(() => say("Copied"))
-                .catch(() => say("Select and copy the address"))
-            }
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(location.origin + "/opds");
+                say("Copied");
+              } catch {
+                say("Select and copy the address");
+              }
+            }}
           >
             Copy OPDS URL
           </button>
+          <button
+            onClick={async () => {
+              try {
+                const response = await fetch("/opds", { cache: "no-store" });
+                const feed = new DOMParser().parseFromString(
+                  await response.text(),
+                  "application/xml",
+                );
+                if (
+                  !response.ok ||
+                  feed.documentElement.localName !== "feed" ||
+                  feed.documentElement.namespaceURI !==
+                    "http://www.w3.org/2005/Atom"
+                )
+                  throw Error();
+                const count = feed.querySelectorAll(
+                  'entry link[type="application/pdf"]',
+                ).length;
+                say(
+                  count
+                    ? "Catalog available here · " + count + " PDFs"
+                    : "Catalog available here. Import a PDF first.",
+                );
+              } catch {
+                say(
+                  "Catalog unavailable. Check your connection and sign in again.",
+                );
+              }
+            }}
+          >
+            Check catalog
+          </button>
           <p>
-            Downloads only. Reading activity below reflects the built-in viewer,
-            not Readest sessions.
+            Download a book from the catalog to read it in Readest. Progress and
+            highlights stay in the app you use to read.
           </p>
           <h2>GitHub archive</h2>
           <p>

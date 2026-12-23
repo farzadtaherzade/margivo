@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Margivo · Library study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#172725;background:#fbfaf6;font:16px/1.45 system-ui,sans-serif}
+header,main{width:min(1060px,91%);margin:auto}header,.row,nav,.meta{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:22px 0;border-bottom:1px solid #d6ddd6}strong{display:flex;align-items:center;gap:8px;font-size:21px;letter-spacing:-.7px}
+small,p{color:#51645e}main{padding:36px 0}h1,h2,p{margin:0}h1,h2{font:normal clamp(32px,4vw,48px)/1.15 Georgia,serif;letter-spacing:-.026em}
+input,button,select,.cta{font:inherit;border:1px solid #b5c3ba;color:inherit;background:transparent;border-radius:8px;min-height:44px;padding:8px 14px}
+button,select{cursor:pointer}button:hover,.cta:hover{background:#dcebe1;color:#154339}input{width:240px;max-width:100%}input::placeholder{color:#586860}
+:focus-visible{outline:3px solid #00745c;outline-offset:3px}
+nav{margin:24px 0;flex-wrap:wrap}#filters{display:flex;gap:18px}#filters button{border:0;border-bottom:3px solid transparent;border-radius:0;padding:6px 0;color:#52655e}
+#filters [aria-pressed=true]{border-color:#006454;color:#006454;font-weight:650}
+#grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 4%}
+.cover{display:flex;position:relative;overflow:hidden;isolation:isolate;aspect-ratio: .71;border-radius:3px 8px 8px 3px;text-decoration:none;color:var(--fg);background:var(--bg);box-shadow:0 10px 15px -9px #102f2980;container-type:inline-size}
+.cover:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0003,transparent 2%,#0002 4%,#fff2 5%,transparent 7%)}
+.cover b{padding:12% 10%;font:normal 16cqw/.98 Georgia,serif;letter-spacing:-.035em}
+.cover svg{position:absolute;bottom:0;width:100%;z-index:-1}
+.cover:hover{outline:2px solid #006454;outline-offset:4px}
+.meta{margin-top:14px;gap:2px}.meta button{width:44px;flex:none;border:none;padding:0;display:grid;place-items:center}
+.meta b{line-height:1.2;font-size:16px}progress{width:100%;height:5px;border:0;display:block;margin:10px 0 7px;accent-color:#006454;background:#dce2da}
+progress::-webkit-progress-bar{background:#dce2da}progress::-webkit-progress-value{background:#006454}
+.cta{display:block;text-align:center;text-decoration:none;background:#006454;color:white;border:0;margin-top:22px;padding:12px}
+dialog{margin:auto 0 auto auto;border:0;background:#fbfaf6;color:inherit;padding:28px;width:min(410px,100%);height:100dvh;max-height:100dvh;max-width:100%}
+dialog::backdrop{background:#11292266}dialog .cover{width:140px;margin:18px auto 28px}dialog h2{font-size:32px;margin-bottom:8px}dialog p{margin-bottom:20px}
+@media(prefers-reduced-motion:no-preference){dialog[open]{animation:slide .24s ease-out}@keyframes slide{from{transform:translate(var(--x,100%),var(--y,0))}}}
+@media(max-width:760px){#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 6%}header{padding:14px 0}main{padding:22px 0}main>.row{align-items:stretch;flex-direction:column}input{width:100%}nav{margin:14px 0 20px;gap:10px}#filters{gap:14px;font-size:14px}select{font-size:14px;padding:6px;width:100%}.meta b{font-size:14px}dialog{--x:0;--y:100%;margin:auto auto 0;height:fit-content;border-radius:22px 22px 0 0;padding:20px 24px 32px;max-height:94dvh}dialog .cover{width:105px}}
+</style>
+<header><strong><img src="../public/mark.svg" width="34" alt="">Margivo</strong><small>Library preview</small></header>
+<main><div class="row"><h1>My library</h1><input type="search" id="search" placeholder="Search books" aria-label="Search books"></div>
+<nav aria-label="Library filters"><div id="filters"></div><select id="category" aria-label="Collection"><option>All collections</option><option>Computing</option><option>Design</option></select></nav>
+<section id="grid" aria-label="Books"></section><p id="empty" role="status"></p></main>
+<dialog id="detail" aria-labelledby="bookTitle"><div class="row"><b>Book details</b><button onclick="this.closest('dialog').close()">Close</button></div><div id="content"></div></dialog>
+<script>
+const $=id=>document.getElementById(id)
+const books=[
+ ['Recursive Thinking',2,'#113f36','#f6efdb','#9ace8f'],
+ ['Quiet Networks',1,'#bad8ec','#102e47','#214d79'],
+ ['Form and Space',0,'#e96543','#231f1e','#ffddaa'],
+ ['Field Type',4,'#e9dfba','#2b3527','#4c6942']
+].map(([title,page,bg,fg,art],id)=>({title,page,bg,fg,art,id,category:id<2?'Computing':'Design',url:'../public/samples/'+id+'.pdf#page='+Math.max(1,page)}))
+const labels=['All','Reading','Unread','Finished']
+let active=0
+function cover(b){
+ const art=Array.from({length:14},(_,i)=>[
+ '<rect x="'+(10+i*3)+'" y="'+(5+i*3)+'" width="'+(80-i*6)+'" height="'+(80-i*6)+'" transform="rotate('+i*5+' 50 45)"/>',
+ '<path d="M-5 '+(6+i*5)+' Q50 '+(135-i*9)+' 105 '+(10+i*5)+'"/>',
+ '<circle cx="'+(10+i*6)+'" cy="50" r="32"/>',
+ '<path d="M'+i*8+' 100 Q'+i*3+' 45 '+(100-i*3)+' 0"/>'
+ ][b.id]).join('')
+ return '<a class="cover" style="--fg:'+b.fg+';--bg:'+b.bg+'" href="'+b.url+'" aria-label="Open '+b.title+'"><b>'+b.title+'</b><svg aria-hidden="true" viewBox="0 0 100 90" fill="none" stroke="'+b.art+'" stroke-width="1.2">'+art+'</svg></a>'
+}
+function progress(b){return '<progress aria-label="Reading progress" value="'+b.page+'" max="4"></progress><small>'+(b.page===4?'Finished':b.page?'Page '+b.page+' of 4 &middot; '+b.page*25+'%':'Unread')+'</small>'}
+function render(){
+ const results=books.filter(b=>(!active||active===(b.page===4?3:b.page?1:2))&&(!$('category').selectedIndex||b.category===$('category').value)&&b.title.toLowerCase().includes($('search').value.toLowerCase().trim()))
+ $('grid').innerHTML=results.map(b=>'<article>'+cover(b)+'<div class="meta"><b>'+b.title+'</b><button aria-label="Details for '+b.title+'" onclick="details('+b.id+')"><svg width="23" height="23" aria-hidden="true" stroke="currentColor" stroke-width="1.7" fill="none"><circle cx="11.5" cy="11.5" r="9"/><path d="M11.5 10v7m0-11v2"/></svg></button></div>'+progress(b)+'</article>').join('')
+ $('empty').textContent=results.length?'':'No books found. Try another collection or clear your search.'
+}
+function details(id){
+ const b=books[id]
+ $('content').innerHTML=cover(b)+'<h2 id="bookTitle">'+b.title+'</h2><p>Margivo Studio &middot; '+b.category+' &middot; PDF</p>'+progress(b)+'<a class="cta" href="'+b.url+'">'+(b.page&&b.page<4?'Continue reading':'Open PDF')+'</a>'
+ $('detail').showModal()
+}
+labels.forEach((name,i)=>{
+ const btn=document.createElement('button')
+ btn.textContent=name
+ btn.setAttribute('aria-pressed',i===active)
+ btn.onclick=()=>{active=i; for(const item of $('filters').children)item.setAttribute('aria-pressed',item===btn); render()}
+ $('filters').append(btn)
+})
+$('search').oninput=$('category').onchange=render
+render()
+</script></html>
