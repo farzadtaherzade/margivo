@@ -1,4 +1,4 @@
-export async function archive(env, book, readPart, activity, send = fetch) {
+export async function connect(env, send = fetch) {
   const repo = env.MARGIVO_REPO,
     token = env.MARGIVO_TOKEN;
   if (!token || !/^[-\w]+\/[\w.-]+$/.test(repo))
@@ -7,6 +7,7 @@ export async function archive(env, book, readPart, activity, send = fetch) {
     const r = await send("https://api.github.com/repos/" + repo + route, {
       method,
       redirect: "error",
+      signal: AbortSignal.timeout(45000),
       headers: {
         Authorization: "Bearer " + token,
         "User-Agent": "Margivo",
@@ -24,6 +25,20 @@ export async function archive(env, book, readPart, activity, send = fetch) {
     .map(encodeURIComponent)
     .join("/");
   const head = await api("/commits/" + branch);
+  return { api, head, branch };
+}
+export async function archive(
+  env,
+  book,
+  readPart,
+  activity,
+  send = fetch,
+  expected,
+  onManifest,
+) {
+  const { api, head, branch } = await connect(env, send);
+  if (expected && expected !== head.sha)
+    throw Error("Remote changed. Retry sync.");
   const base = "margivo/" + book.id + "/";
   const tree = [];
   if (!book.backed) {
@@ -43,9 +58,11 @@ export async function archive(env, book, readPart, activity, send = fetch) {
     }
   }
   const { backed, ...snapshot } = book;
+  const content = JSON.stringify({ schema: 1, ...snapshot, activity }, null, 2);
+  onManifest?.(content);
   tree.push({
     path: base + "book.json",
-    content: JSON.stringify({ schema: 1, ...snapshot, activity }, null, 2),
+    content,
   });
   const next = await api("/git/trees", {
     base_tree: head.commit.tree.sha,

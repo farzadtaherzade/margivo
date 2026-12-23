@@ -7,6 +7,20 @@ services:
       MARGIVO_PASSWORD: ${MARGIVO_PASSWORD:?Set MARGIVO_PASSWORD}
       MARGIVO_REPO: ${MARGIVO_REPO:-}
       MARGIVO_TOKEN: ${MARGIVO_TOKEN:-}
+      MARGIVO_SYNC_MINUTES: ${MARGIVO_SYNC_MINUTES:-0}
+      MARGIVO_ORIGIN: ${MARGIVO_ORIGIN:-}
+      MARGIVO_GOOGLE_CLIENT_ID: ${MARGIVO_GOOGLE_CLIENT_ID:-}
+      MARGIVO_GOOGLE_CLIENT_SECRET: ${MARGIVO_GOOGLE_CLIENT_SECRET:-}
+      MARGIVO_GOOGLE_OWNER: ${MARGIVO_GOOGLE_OWNER:-}
+      MARGIVO_GITHUB_CLIENT_ID: ${MARGIVO_GITHUB_CLIENT_ID:-}
+      MARGIVO_GITHUB_CLIENT_SECRET: ${MARGIVO_GITHUB_CLIENT_SECRET:-}
+      MARGIVO_GITHUB_OWNER: ${MARGIVO_GITHUB_OWNER:-}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/healthz').then(r=>process.exit(r.ok?0:1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
     volumes:
       - library:/app/data
 volumes:

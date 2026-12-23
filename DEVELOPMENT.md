@@ -20,4 +20,4 @@ Import the four sample PDFs from Home. Check that the cover offers a PDF downloa
 
 Keep the interface in English. Prioritize library organization, collections and reading progress. Keep book details easy to discover on touch screens. Preserve a clear distinction between the public application source and each owner's private library.
 
-The current release uses one server per library and password authentication. Google and GitHub sign-in and automatic cross-device Git synchronization remain future work. Discuss interaction changes using desktop and mobile sketches before implementing them.
+Use one server across devices. The Node service also supports owner-only OAuth and opt-in GitHub sync. See SELFHOST.md and tests/services.mjs. Discuss interaction changes using desktop and mobile sketches before implementing them.

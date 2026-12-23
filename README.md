@@ -14,7 +14,7 @@ Install Git and Node.js 24.2 or newer. Run these commands in PowerShell or a ter
 
 Open [Margivo](http://127.0.0.1:8787) and sign in as **reader** with the temporary password printed in the terminal. Keep the terminal open while reading.
 
-For phone and desktop access, connect both devices to the same private HTTPS installation. The local loopback address works only on the computer running the server. GitHub backup is manual and requires a separate private repository. Never commit your library to this public code repository.
+For phone and desktop access, connect both devices to the same private HTTPS installation. The local loopback address works only on the computer running the server. Use a separate private repository for backups or optional scheduled sync. See [Self-hosting](SELFHOST.md) for owner sign-in, HTTPS and sync setup. Never commit your library to this public code repository.
 
 See [the development guide](DEVELOPMENT.md) for the application structure, test commands and roadmap.
 
@@ -56,4 +56,4 @@ To recover, clone your trusted private archive. From the app folder run `node se
 
 ## Current boundaries
 
-Password login only. No Google/GitHub OAuth, passkeys, background Git jobs, external metadata providers or saved smart filters yet. Each PDF has a single collection and folder. Samples and archived titles count toward storage. An interrupted upload may leave staged chunks. This is a private early release. Test a restore before trusting it with your only copy.
+Google and GitHub login and scheduled sync require the Node server. The Worker keeps password login and manual backup. Passkeys, external metadata providers and saved smart filters are not included. Each PDF has a single collection and folder. Samples and archived titles count toward storage. An interrupted upload may leave staged chunks. This is a private early release. Test a restore before trusting it with your only copy.

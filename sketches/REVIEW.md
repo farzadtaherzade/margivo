@@ -18,6 +18,6 @@ Review the app with four sample PDFs on a phone and a desktop. The existing scre
 
 ## Release boundary
 
-The public repository contains code and four sample documents. Each owner deploys a private instance with persistent storage. The built-in reader saves page position to that instance. Readest maintains its own reading state after OPDS import. A GitHub archive is a separate manual backup.
+The public repository contains code and four sample documents. Each owner deploys a private instance with persistent storage. The built-in reader saves page position to that instance. Readest maintains its own reading state after OPDS import. The separate private GitHub archive supports manual backup or scheduled sync on Node.
 
 Before deploying, choose a private HTTPS hostname, configure owner credentials, test a restore outside the live database, and confirm the installed Readest client can download a sample. Do not expose a developer session or use the public source repository as book storage.

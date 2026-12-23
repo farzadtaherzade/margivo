@@ -10,7 +10,7 @@ Readers with their own PDF collections want to find a book, organize it, see pro
 Readest is the primary reader. Margivo offers an optional built-in preview and serves an OPDS catalog. Margivo owns library organization and its built-in reading state. A phone session may last a few minutes. Desktop sessions include organizing a collection or reading longer documents.
 
 ## Capabilities and constraints
-Keep private files separate from public source. Manual private GitHub backups exist. Automatic Git synchronization and OAuth are future work. A private instance currently supports one owner.
+Keep private files separate from public source. The Node host supports manual backups, opt-in private GitHub sync and optional owner login with Google or GitHub. A private instance currently supports one owner.
 
 ## Brand commitments and principles
 Keep the English interface and Margivo identity. Prioritize progress, categories and resuming over statistics. Opening a book and inspecting its details must be distinct, discoverable actions. Review interaction sketches before changing the app.
