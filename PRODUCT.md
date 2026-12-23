@@ -7,7 +7,7 @@ A personal, self-hosted web app for phone and desktop browsers. React, TypeScrip
 Readers with their own PDF collections want to find a book, organize it, see progress and resume on another device. Other readers should be able to fork the project and run independent libraries.
 
 ## Positioning and operating context
-Readest is a reading experience reference and an OPDS client. Margivo owns library organization and its built-in reading state. A phone session may last a few minutes. Desktop sessions include organizing a collection or reading longer documents.
+Readest is the primary reader. Margivo offers an optional built-in preview and serves an OPDS catalog. Margivo owns library organization and its built-in reading state. A phone session may last a few minutes. Desktop sessions include organizing a collection or reading longer documents.
 
 ## Capabilities and constraints
 Keep private files separate from public source. Manual private GitHub backups exist. Automatic Git synchronization and OAuth are future work. A private instance currently supports one owner.

@@ -1,10 +1,10 @@
 # Margivo release design
 
-Review the app with four sample PDFs on a phone and a desktop. The existing screens remain the starting point. Open library.html for the alternative shelf. Use the review branch for the interactive reader and catalog changes.
+Review the app with four sample PDFs on a phone and a desktop. The existing screens remain the starting point. Open library.html for the original shelf study. Its direct cover link predates the Readest decision. Use the review branch for the interactive reader and catalog changes.
 
 | Screen | Desktop | Phone | Acceptance check |
 | --- | --- | --- | --- |
-| Home | Resume the latest title above activity and recent imports | Keep the current cover and resume action visible first | Resume returns to the saved page |
+| Home | Resume the latest title above activity and recent imports | Keep the current cover and resume action visible first | Readest options open and the preview retains its own saved page |
 | Library | Filter the cover grid by status, collection and search together | Two columns with visible information buttons | Clearing filters recovers missing results |
 | Book details | Side panel with progress, metadata, offline copy and organization | Bottom sheet with a reachable reading action | Closing restores the shelf position |
 | Import | Review selected PDFs and duplicates before saving | Show file names, progress and recoverable errors | Duplicate imports preserve progress |

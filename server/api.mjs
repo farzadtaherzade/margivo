@@ -296,9 +296,14 @@ export function createApi(db, env) {
         );
       },
     });
+    const title = Array.from(String(JSON.parse(b.metadata).title || "Book")
+      .replace(/[\\/:*?"<>|\x00-\x1f]/g, "_").replace(/\.pdf$/i, "").trim())
+      .slice(0,120).join("") || "Book";
+    const filename = encodeURIComponent(title.toWellFormed()).replace(/['()*]/g,
+      (ch) => "%" + ch.charCodeAt(0).toString(16).toUpperCase());
     return c.body(stream, range ? 206 : 200, {
       "Content-Type": "application/pdf",
-      "Content-Disposition": 'attachment; filename="' + id + '.pdf"',
+      "Content-Disposition": `attachment; filename="${id}.pdf"; filename*=UTF-8''${filename}.pdf`,
       "Accept-Ranges": "bytes",
       "Content-Length": String(end - start + 1),
     });

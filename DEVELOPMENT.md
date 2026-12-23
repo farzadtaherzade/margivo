@@ -14,7 +14,7 @@
 
 Run npm ci after cloning or changing dependencies. Run npm run check, npm test and npm run build before starting the server with npm start. Rebuild after changing the frontend.
 
-Import the four sample PDFs from Home. Check that the cover opens the reader and that the information button opens book details. Change the page, add a bookmark and reload to verify persistence. Repeat on a narrow phone viewport. Test backups with disposable data in a separate private repository.
+Import the four sample PDFs from Home. Check that the cover offers a PDF download for Readest, Preview in Margivo opens the local reader and that the information button opens book details. Change the page, add a bookmark and reload to verify persistence. Repeat on a narrow phone viewport. Test backups with disposable data in a separate private repository.
 
 ## Product direction
 

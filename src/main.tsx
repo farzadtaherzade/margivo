@@ -31,6 +31,7 @@ import "@fontsource/newsreader/latin-500.css";
 import "./style.css";
 import { api, inspect, upload, percent, type Book, type Library } from "./data";
 import Reader from "./Reader";
+import Readest from "./Readest";
 const nav = {
   Home: House,
   Library: LibraryBig,
@@ -80,6 +81,7 @@ function App() {
     [mode, M] = useState(+(localStorage.view || 0)),
     [sort, S] = useState("Newest");
   const [detail, B] = useState<Book>(),
+    [handoff, setHandoff] = useState<Book>(),
     [read, A] = useState<Book>(),
     [panel, U] = useState(""),
     [note, N] = useState(""),
@@ -144,11 +146,11 @@ function App() {
   function open(b: Book) {
     B(undefined);
     U("");
-    A(b);
+    setHandoff(b);
   }
   useEffect(() => {
     function key(e: KeyboardEvent) {
-      if (read) return;
+      if (read || handoff) return;
       if ((e.ctrlKey || e.metaKey) && e.key === "k") {
         e.preventDefault();
         U("Search");
@@ -162,7 +164,7 @@ function App() {
     }
     addEventListener("keydown", key);
     return () => removeEventListener("keydown", key);
-  }, [read, busy]);
+  }, [read, busy, handoff]);
   const books = db.books.filter((b) => !b.archived);
   const current = [...books].sort((a, b) => b.touched - a.touched)[0];
   const groups = [
@@ -420,7 +422,11 @@ function App() {
                     <img src={img(current)} alt="" />
                   </button>
                   <div>
-                    <small>{current.touched ? w : "Start reading"}</small>
+                    <small>
+                      {current.touched
+                        ? "Last preview in Margivo"
+                        : "Start reading"}
+                    </small>
                     <h2>{current.title}</h2>
                     <p>{current.author}</p>
                     <div className="meter">
@@ -430,7 +436,7 @@ function App() {
                     <div className="row">
                       <button className="primary" onClick={() => open(current)}>
                         <BookOpen />
-                        {current.touched ? "Resume" : "Read"}
+                        Read with Readest
                       </button>
                       <button
                         aria-label="Book details"
@@ -629,7 +635,7 @@ function App() {
               />
             )}
           </div>
-          <h2>Readest catalog</h2>
+          <h2 id="readest-catalog" tabIndex={-1}>Readest catalog</h2>
           <p>
             In the installed Readest app, choose + → Online Library (OPDS
             Catalogs on iOS). Add the URL below and sign in as reader with your
@@ -869,7 +875,7 @@ function App() {
             <div className="row">
               <button className="primary" onClick={() => open(detail)}>
                 <BookOpen />
-                Read PDF
+                Read with Readest
               </button>
               <button
                 aria-label="Favorite"
@@ -1026,6 +1032,25 @@ function App() {
             )}
           </section>
         </div>
+      )}
+      {handoff && (
+        <Readest
+          book={handoff}
+          close={() => setHandoff(undefined)}
+          preview={() => {
+            A(handoff);
+            setHandoff(undefined);
+          }}
+          settings={() => {
+            setHandoff(undefined);
+            go("Settings");
+              requestAnimationFrame(() => {
+                const heading = document.getElementById("readest-catalog");
+                heading?.focus();
+                heading?.scrollIntoView({block:"start"});
+              });
+          }}
+        />
       )}
       {read && (
         <Reader

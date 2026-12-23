@@ -24,7 +24,7 @@ Portable bundle: extract the entire folder and run Start.cmd on Windows, or run 
 
 Source bundle: run `npm ci`, `npm run check`, `npm test`, `npm run build` and `npm start`. Run `npm run portable` to recreate the portable distribution. The server and client share an origin. Opening dist/index.html directly will not work.
 
-Try four sample books from Home, then choose Import selected. The samples are original short PDFs. Book covers open the built-in viewer. The info button below a cover opens its metadata. Use Select for batch changes. Ctrl/Cmd K searches books and sections. Edit a book to assign its folder, collection or comma-separated tags. Queue supports dragging and up/down controls. Customize on Home changes widget order and visibility. Archive hides a book without erasing its data. A duplicate in Archive can be restored there.
+Try four sample books from Home, then choose Import selected. The samples are original short PDFs. Book covers open Readest options. Choose Preview in Margivo for the built-in viewer. The info button below a cover opens its metadata. Use Select for batch changes. Ctrl/Cmd K searches books and sections. Edit a book to assign its folder, collection or comma-separated tags. Queue supports dragging and up/down controls. Customize on Home changes widget order and visibility. Archive hides a book without erasing its data. A duplicate in Archive can be restored there.
 
 ## Local and offline behavior
 
@@ -42,7 +42,9 @@ Experimental Cloudflare option, from source: build the frontend, create D1 with 
 
 ## Readest
 
-In Settings, copy the OPDS URL. From another device use the actual HTTPS server URL ending in /opds. In Readest, add it as a catalog using reader and the server password. This version uses the owner password for OPDS, so use only a trusted client. The feed provides files and covers. Automatic Readest progress, notes, direct launch and activity import remain outside this build.
+Readest is the primary reading app. Select a cover and download the PDF, then import it from the + menu in Readest. On supported browsers, choose Prepare PDF for sharing, then Share PDF and select Readest if available. If already imported, resume in Readest. Margivo cannot launch a particular installed app automatically.
+
+For the entire library, choose Set up the Readest catalog. Run Check catalog in Settings, then copy the OPDS URL. From another device use the actual HTTPS server URL ending in /opds. In Readest, add it as a catalog using reader and the server password. This version uses the owner password for OPDS, so use only a trusted client. The feed provides files and covers. Automatic Readest progress, notes, direct launch and activity import remain outside this build.
 
 ## Optional private GitHub archive
 
