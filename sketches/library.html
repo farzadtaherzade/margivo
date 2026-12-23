@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Margivo · Library study</title>
+<title>Margivo · Native design preview</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#172725;background:#fbfaf6;font:16px/1.45 system-ui,sans-serif}
 header,main{width:min(1060px,91%);margin:auto}header,.row,nav,.meta{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -25,11 +25,59 @@ dialog{margin:auto 0 auto auto;border:0;background:#fbfaf6;color:inherit;padding
 dialog::backdrop{background:#11292266}dialog .cover{width:140px;margin:18px auto 28px}dialog h2{font-size:32px;margin-bottom:8px}dialog p{margin-bottom:20px}
 @media(prefers-reduced-motion:no-preference){dialog[open]{animation:slide .24s ease-out}@keyframes slide{from{transform:translate(var(--x,100%),var(--y,0))}}}
 @media(max-width:760px){#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 6%}header{padding:14px 0}main{padding:22px 0}main>.row{align-items:stretch;flex-direction:column}input{width:100%}nav{margin:14px 0 20px;gap:10px}#filters{gap:14px;font-size:14px}select{font-size:14px;padding:6px;width:100%}.meta b{font-size:14px}dialog{--x:0;--y:100%;margin:auto auto 0;height:fit-content;border-radius:22px 22px 0 0;padding:20px 24px 32px;max-height:94dvh}dialog .cover{width:105px}}
+body{--paper:#fbfaf6;--ink:#172725;--muted:#51645e;--accent:#006454;--line:#cbd6cf;--tint:#e2eee5}
+body.dark{color-scheme:dark;--paper:#121e1c;--ink:#eef5ed;--muted:#b3c8c0;--accent:#8be2c0;--line:#39534a;--tint:#203a31}
+body,dialog,select{background:var(--paper);color:var(--ink)}small,p,input::placeholder,#filters button{color:var(--muted)}
+header,select,input,button{border-color:var(--line)}
+#filters [aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+#tabs{margin:0;gap:4px}#tabs a{display:flex;align-items:center;gap:8px;min-height:44px;text-decoration:none;color:var(--muted);padding:10px 18px;font-weight:550;font-size:15px;border-radius:10px}
+#tabs a[aria-current],#tabs a:hover{color:var(--accent);background:var(--tint)}
+#tabs svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}
+#hero{display:flex;gap:clamp(24px,5vw,68px);align-items:center;padding:32px 5%;background:var(--tint);border-radius:16px}
+#hero .cover{width:clamp(145px,16vw,196px);flex:none;transform:rotate(-3deg)}
+#hero h1{margin:10px 0}#hero .cta{width:fit-content;padding:12px 24px}
+#hero progress{max-width:320px;margin-top:18px}
+.section-title{margin:36px 0 18px}.section-title h2,#prefs h2{font-size:28px}
+.link{color:var(--accent);text-decoration:underline;text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px}
+#recent{display:grid;grid-template-columns:repeat(3,1fr);gap:5%}
+#prefs{max-width:720px;margin:auto}#prefs h2{margin-top:42px}
+.setting{padding:18px 0;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:18px;justify-content:space-between}
+.setting small{display:block;margin-top:4px}.setting select{width:auto}input[type=checkbox]{width:24px;min-height:24px;flex:none;accent-color:#006454}
+#content label{cursor:pointer}#notice{margin:36px 0 0;text-align:center;font-size:13px}
+body.compact #grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:760px){
+header{padding:12px 0}main{padding-bottom:105px}#tabs{position:fixed;inset:auto 0 0;z-index:4;justify-content:space-around;border-top:1px solid var(--line);background:var(--paper);padding:6px 0 max(6px,env(safe-area-inset-bottom))}
+#tabs a{font-size:12px;flex-direction:column;gap:4px;padding:7px 16px}
+#hero{gap:20px;padding:24px 16px}#hero .cover{width:33%}#hero h1{font-size:clamp(22px,6.6vw,34px);overflow-wrap:anywhere}
+#hero .cta{margin-top:12px;padding:11px 14px;font-size:14px}#hero p{display:none}#hero progress{margin-top:8px}
+#recent{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:24px}.section-title{margin-top:22px}
+.section-title h2{font-size:24px}body.compact #grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 4%}
+body.compact #grid .cover{width:78%;margin:auto}
+.setting{gap:10px;flex-wrap:wrap}.setting div{flex:1;min-width:120px}
+}
 </style>
-<header><strong><img src="../public/mark.svg" width="34" alt="">Margivo</strong><small>Library preview</small></header>
-<main><div class="row"><h1>My library</h1><input type="search" id="search" placeholder="Search books" aria-label="Search books"></div>
+<header><strong><img src="../public/mark.svg" width="34" alt="">Margivo</strong>
+<nav id="tabs" aria-label="Main">
+<a href="#home"><svg viewBox="0 0 24 24"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg>Home</a>
+<a href="#library"><svg viewBox="0 0 24 24"><path d="M4 4V20M9 4V20M14 4L20 20M4 8H9"/></svg>Library</a>
+<a href="#prefs"><svg viewBox="0 0 24 24"><path d="M3 7H8M12 7H21M3 17H12M16 17H21"/><circle cx="10" cy="7" r="2"/><circle cx="14" cy="17" r="2"/></svg>Settings</a>
+</nav><small>Design preview</small></header>
+<main>
+<section id="home"><div id="hero"></div><div class="row section-title"><h2>Also on your shelf</h2><a class="link" href="#library">View all</a></div><div id="recent"></div></section>
+<section id="library" hidden><div class="row"><h1>My library</h1><input type="search" id="search" placeholder="Search books" aria-label="Search books"></div>
 <nav aria-label="Library filters"><div id="filters"></div><select id="category" aria-label="Collection"><option>All collections</option><option>Computing</option><option>Design</option></select></nav>
-<section id="grid" aria-label="Books"></section><p id="empty" role="status"></p></main>
+<label class="setting" style="margin-bottom:20px;padding-top:0"><span>Kept offline</span><input id="pinned" type="checkbox"></label>
+<section id="grid" aria-label="Books"></section><p id="empty" role="status"></p></section>
+<section id="prefs" hidden><h1>Settings</h1>
+<h2>Appearance</h2>
+<label class="setting">Theme<select id="theme"><option>Paper</option><option>Dark</option><option>System</option></select></label>
+<label class="setting">Library covers<select id="density"><option>Comfortable</option><option>Compact</option></select></label>
+<h2>Books on this device</h2>
+<div class="setting"><div><b id="pinCount"></b><small>Choose Keep offline in book details.</small></div><a class="link" id="viewPins" href="#library">View books</a></div>
+<h2>GitHub sync</h2>
+<p class="setting">Not connected. This preview uses four sample books. It never uploads files or requests credentials.</p>
+<button style="margin-top:24px" id="reset">Reset preview preferences</button></section>
+<p id="notice">Sample progress · PDF links open in your browser</p></main>
 <dialog id="detail" aria-labelledby="bookTitle"><div class="row"><b>Book details</b><button onclick="this.closest('dialog').close()">Close</button></div><div id="content"></div></dialog>
 <script>
 const $=id=>document.getElementById(id)
@@ -51,14 +99,33 @@ function cover(b){
  return '<a class="cover" style="--fg:'+b.fg+';--bg:'+b.bg+'" href="'+b.url+'" aria-label="Open '+b.title+'"><b>'+b.title+'</b><svg aria-hidden="true" viewBox="0 0 100 90" fill="none" stroke="'+b.art+'" stroke-width="1.2">'+art+'</svg></a>'
 }
 function progress(b){return '<progress aria-label="Reading progress" value="'+b.page+'" max="4"></progress><small>'+(b.page===4?'Finished':b.page?'Page '+b.page+' of 4 &middot; '+b.page*25+'%':'Unread')+'</small>'}
+const defaults={theme:'Paper',density:'Comfortable',pins:[0]}
+let prefs=JSON.parse(localStorage.getItem('margivo.study')||'null')||structuredClone(defaults)
+const media=matchMedia('(prefers-color-scheme: dark)')
+function apply(){
+ localStorage.setItem('margivo.study',JSON.stringify(prefs))
+ document.body.classList.toggle('dark',prefs.theme==='Dark'||prefs.theme==='System'&&media.matches)
+ document.body.classList.toggle('compact',prefs.density==='Compact')
+ $('theme').value=prefs.theme
+ $('density').value=prefs.density
+ $('pinCount').textContent=prefs.pins.length+' of 4 marked for offline reading'
+}
+function cards(results){
+ return results.map(b=>'<article>'+cover(b)+'<div class="meta"><b>'+b.title+'</b><button aria-label="Details for '+b.title+'" onclick="details('+b.id+')"><svg width="23" height="23" aria-hidden="true" stroke="currentColor" stroke-width="1.7" fill="none"><circle cx="11.5" cy="11.5" r="9"/><path d="M11.5 10v7m0-11v2"/></svg></button></div>'+progress(b)+(prefs.pins.includes(b.id)?'<br><small>Kept offline</small>':'')+'</article>').join('')
+}
 function render(){
  const results=books.filter(b=>(!active||active===(b.page===4?3:b.page?1:2))&&(!$('category').selectedIndex||b.category===$('category').value)&&b.title.toLowerCase().includes($('search').value.toLowerCase().trim()))
- $('grid').innerHTML=results.map(b=>'<article>'+cover(b)+'<div class="meta"><b>'+b.title+'</b><button aria-label="Details for '+b.title+'" onclick="details('+b.id+')"><svg width="23" height="23" aria-hidden="true" stroke="currentColor" stroke-width="1.7" fill="none"><circle cx="11.5" cy="11.5" r="9"/><path d="M11.5 10v7m0-11v2"/></svg></button></div>'+progress(b)+'</article>').join('')
- $('empty').textContent=results.length?'':'No books found. Try another collection or clear your search.'
+ const shown=results.filter(b=>!$('pinned').checked||prefs.pins.includes(b.id))
+ $('grid').innerHTML=cards(shown)
+ $('empty').textContent=shown.length?'':'No books found. Check your filters or clear your search.'
+ $('recent').innerHTML=cards(books.slice(1))
 }
 function details(id){
  const b=books[id]
  $('content').innerHTML=cover(b)+'<h2 id="bookTitle">'+b.title+'</h2><p>Margivo Studio &middot; '+b.category+' &middot; PDF</p>'+progress(b)+'<a class="cta" href="'+b.url+'">'+(b.page&&b.page<4?'Continue reading':'Open PDF')+'</a>'
+ $('content').insertAdjacentHTML('beforeend','<label class="setting">Keep offline<input type="checkbox" id="pin"></label><small>Preview only. This saves your choice on this device.</small>')
+ $('pin').checked=prefs.pins.includes(id)
+ $('pin').onchange=e=>{prefs.pins=e.target.checked?[...prefs.pins,id]:prefs.pins.filter(n=>n!==id);apply();render()}
  $('detail').showModal()
 }
 labels.forEach((name,i)=>{
@@ -68,6 +135,24 @@ labels.forEach((name,i)=>{
  btn.onclick=()=>{active=i; for(const item of $('filters').children)item.setAttribute('aria-pressed',item===btn); render()}
  $('filters').append(btn)
 })
-$('search').oninput=$('category').onchange=render
+$('search').oninput=$('category').onchange=$('pinned').onchange=render
+const first=books[0]
+$('hero').innerHTML=cover(first)+'<div><small>Continue reading</small><h1>'+first.title+'</h1><p>Margivo Studio</p>'+progress(first)+'<a class="cta" href="'+first.url+'">Resume PDF</a></div>'
+function navigate(){
+ const page=['#library','#prefs'].includes(location.hash)?location.hash:'#home'
+ for(const a of document.querySelectorAll('#tabs a')){
+   $(a.hash.slice(1)).hidden=a.hash!==page
+   if(a.hash===page)a.setAttribute('aria-current','page')
+   else a.removeAttribute('aria-current')
+ }
+ window.scrollTo(0,0)
+}
+for(const key of ['theme','density'])$(key).onchange=e=>{prefs[key]=e.target.value;apply()}
+$('viewPins').onclick=()=>{$('pinned').checked=true;$('search').value='';$('category').selectedIndex=0;$('filters').firstChild.click()}
+$('reset').onclick=()=>{prefs=structuredClone(defaults);$('pinned').checked=false;apply();render()}
+media.onchange=apply
+window.onhashchange=navigate
+apply()
+navigate()
 render()
 </script></html>

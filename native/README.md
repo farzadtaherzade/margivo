@@ -38,3 +38,10 @@ Publish only tested builds in GitHub Releases. Create a draft prerelease first. 
 | Android arm64 | Signed .apk | Verify signer, install, upgrade with same key and offline launch |
 
 Include SHA256SUMS, release notes, license notices and corresponding source with pinned submodules and build instructions. Keep signing keys outside Git. Never publish upstream Readest binaries renamed as Margivo. No installer is built by this planning directory.
+## Interface decision
+
+Keep the Readest reading surface and its reader preferences intact. Margivo owns Home, Library and app-level Settings. The [interactive preview](../sketches/library.html) runs locally in a browser. Sample PDFs open in the browser. Pinning saves a local preference only and no account is connected.
+
+| Home | Library | Settings |
+| --- | --- | --- |
+| ![Resume a sample](home.png) | ![Browse the shelf](library.png) | ![Adjust preferences](settings.png) |
