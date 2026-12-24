@@ -1,0 +1,27 @@
+name: Margivo Lite standalone
+on:
+  push:
+    branches: [lite/portable]
+    paths: ['.github/workflows/lite.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: node --test tests/*.mjs
+      - run: node lite/build.mjs
+      - run: |
+          cd dist/lite
+          sha256sum Margivo-Lite.html > SHA256SUMS
+          gh release create lite-v0.1.0-alpha --target "$GITHUB_SHA" --prerelease --title "Margivo Lite · portable PDF reader" -F ../../lite/README.md Margivo-Lite.html SHA256SUMS
+        env:
+          GH_TOKEN: ${{ github.token }}
+
