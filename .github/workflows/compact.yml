@@ -1,0 +1,85 @@
+name: Margivo Android compact
+on:
+  workflow_dispatch:
+  push:
+    branches: [android/compact]
+    paths: ['.github/workflows/compact.yml', 'ci/android.mjs']
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Measure published APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view v0.1.0-alpha.2 --json assets --jq '.assets[] | select(.name | endswith(".apk")) | [.name,.size]'
+          gh release download v0.1.0-alpha.2 -p '*.apk' -D "$RUNNER_TEMP/previous"
+          unzip -l "$RUNNER_TEMP"/previous/*.apk | sort -nr | head -6 || true
+  packages:
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [android]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    env:
+      HUSKY: '0'
+      NEXT_TELEMETRY_DISABLED: '1'
+      NEXT_PUBLIC_APP_PLATFORM: tauri
+      CARGO_PROFILE_RELEASE_DEBUG: '0'
+      CARGO_PROFILE_RELEASE_OPT_LEVEL: s
+      CARGO_PROFILE_RELEASE_STRIP: symbols
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24
+      - run: node --test tests/native.mjs tests/git-shelf.mjs tests/reading.mjs
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: readest/readest
+          ref: cefdc9eddc68f7d47cb32d0dd6df387fe5f6e2ca
+          path: upstream
+          persist-credentials: false
+      - run: git -C upstream submodule update --init --recursive -- packages apps/readest-app/src-tauri/plugins
+      - run: node native/apply.mjs upstream
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+        with:
+          version: 11.1.1
+      - working-directory: upstream
+        run: pnpm install --frozen-lockfile
+      - working-directory: upstream
+        run: pnpm --filter @readest/readest-app setup-vendors
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
+      - working-directory: upstream/apps/readest-app
+        run: |
+          sdkmanager "ndk;28.2.13676358"
+          export NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358"
+          rustup target add aarch64-linux-android
+          mv src-tauri/gen/android android-template
+          pnpm tauri android init --ci
+          node "$GITHUB_WORKSPACE/ci/android.mjs"
+          pnpm tauri icon "$GITHUB_WORKSPACE/public/mark.svg"
+          pnpm tauri android build -t aarch64 --apk
+          apk=$(find src-tauri/gen/android/app/build/outputs/apk -name '*.apk' -print -quit)
+          tools=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1 | xargs dirname)
+          "$tools/apksigner" verify --verbose "$apk"
+          "$tools/aapt" dump badging "$apk" | grep -E '^package:|^native-code:'
+          unzip -tq "$apk"
+          unzip -l "$apk" | sort -nr | head -6 || true
+          stat -c '%s %n' "$apk"
+          cp "$apk" "$GITHUB_WORKSPACE/Margivo-compact-arm64.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Margivo-${{ matrix.platform }}-test
+          if-no-files-found: error
+          path: Margivo-compact-arm64.apk

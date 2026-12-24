@@ -28,7 +28,7 @@ export class GitShelf {
   private repo: string;
   private token: string;
   private send: typeof fetch;
-  constructor(repo: string, token: string, send: typeof fetch = fetch) {
+  constructor(repo: string, token: string, send: typeof fetch = fetch.bind(globalThis)) {
     this.repo = repo;
     this.token = token;
     this.send = send;

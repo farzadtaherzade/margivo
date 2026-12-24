@@ -63,7 +63,7 @@ replace(
       {advanced && showBookshelf && (`,
 );
 const config = prepare(JSON.parse(load(conf)));
-config.version = "0.1.0-alpha";
+config.version = "0.1.1-alpha";
 delete config.bundle.windows.nsis.installerHooks;
 config.bundle.windows.nsis.installMode = "currentUser";
 const windows = JSON.parse(load(win));

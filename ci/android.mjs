@@ -7,6 +7,11 @@ for(const path of ["app/build.gradle.kts","app/src/main/AndroidManifest.xml","ap
  mkdirSync(dirname(out),{recursive:true});
  let s=readFileSync(join("android-template",path),"utf8").replaceAll("com.bilingify.readest",pkg);
  if(path.endsWith(".xml"))s=s.replace(/<intent-filter\b[^>]*>[\s\S]*?<\/intent-filter>/g,x=>/readest-onedrive|com\.googleusercontent|web\.readest\.com/.test(x)?"":x).replaceAll('android:scheme="readest"','android:scheme="margivo"');
+ if(path.endsWith(".kts")){
+   if(!s.includes("isMinifyEnabled = true")) throw Error("Unexpected release configuration");
+   s=s.replace("android {","android {\n    packaging.jniLibs.useLegacyPackaging = true")
+      .replace("isMinifyEnabled = true",'isMinifyEnabled = true\n            signingConfig = signingConfigs.getByName("debug")');
+ }
  writeFileSync(out,s);
 }
 for(const dir of ["values","xml","drawable"])cpSync("android-template/app/src/main/res/"+dir,root+"/app/src/main/res/"+dir,{recursive:true});
