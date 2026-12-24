@@ -1,12 +1,18 @@
 # Margivo
 
+## Native app
+
+[Download Margivo v0.1.0-alpha.2](https://github.com/farzadtaherzade/margivo/releases/tag/v0.1.0-alpha.2) for Windows x64, Linux x64 and Android ARM64. The native app uses the Readest reader and can sync directly to a private GitHub repository. See [installation and testing](ALPHA.md).
+
+## Browser edition
+
 A self-hosted PDF library for desktop and mobile browsers. Organize books, resume reading, keep bookmarks and highlights, and browse your catalog in Readest through OPDS.
 
 ## Quick start
 
 Install Git and Node.js 24.2 or newer. Run these commands in PowerShell or a terminal.
 
-    git clone https://github.com/farzadtaherzade/margivo.git
+    git clone --branch review/reader https://github.com/farzadtaherzade/margivo.git
     cd margivo
     npm ci
     npm run build

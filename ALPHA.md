@@ -1,4 +1,16 @@
-# Margivo 0.1.0-alpha testing
+# Margivo v0.1.0-alpha.2
+
+[Download the prerelease](https://github.com/farzadtaherzade/margivo/releases/tag/v0.1.0-alpha.2). On Windows, run the x64 setup executable. On Linux, mark the AppImage executable and launch it. On Android ARM64, use the test APK on a spare device. Keep separate backups before upgrading.
+
+This build respects manual reading status, keeps partial progress between 1% and 99%, adds an Abandoned filter and blocks subsequent index writes after a failed transfer. It also gives clearer GitHub errors.
+
+The release tag identifies the second alpha build. The packaged apps still report 0.1.0-alpha. The packages come from [3a6ddbc](https://github.com/farzadtaherzade/margivo/commit/3a6ddbc8d86c8d1e99b02120bda950f3f9157f2c). Windows installation passed on a clean Windows Server 2022 runner. One separate restricted Windows environment reported Illegal System DLL Relocation before setup could start. The Windows build is unsigned. Android uses a temporary debug key, so back up local books before attempting to upgrade.
+
+[Installed Windows test](https://github.com/farzadtaherzade/margivo/actions/runs/51626926053) passed. The test launched Margivo, opened Settings, imported public/samples/0.pdf through the Windows file chooser, opened the PDF from Library and selected the second thumbnail. The reader displayed 2 / 4. The sample title appears as 0 in the sidebar. No personal repository or token was used. All 13 automated tests passed separately. The Readest sync test used simulated storage and transport.
+
+Screenshots from the installed app — [home](https://github.com/farzadtaherzade/margivo/releases/download/v0.1.0-alpha.2/home.png) · [library](https://github.com/farzadtaherzade/margivo/releases/download/v0.1.0-alpha.2/library.png) · [settings](https://github.com/farzadtaherzade/margivo/releases/download/v0.1.0-alpha.2/settings.png) · [reader](https://github.com/farzadtaherzade/margivo/releases/download/v0.1.0-alpha.2/reader.png) · [page2](https://github.com/farzadtaherzade/margivo/releases/download/v0.1.0-alpha.2/page2.png)
+
+To repeat the smoke test on a clean Windows runner, use the [test workflow](https://github.com/farzadtaherzade/margivo/blob/d5f29119070e742062a671f3cb187f4919e9e627/.github/workflows/test-installed.yml). It installs to C:\MargivoQA and runs ci/installed.py against WebView2.
 
 The review/reader branch holds the standalone Node edition and a native overlay for Readest. The native app uses the upstream reader and local library. Its GitHub transport works directly from the app. It does not need a Margivo server.
 
