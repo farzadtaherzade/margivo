@@ -31,6 +31,7 @@ import "@fontsource/newsreader/latin-500.css";
 import "./style.css";
 import { api, inspect, upload, percent, type Book, type Library } from "./data";
 import Reader from "./Reader";
+import Readest from "./Readest";
 const nav = {
   Home: House,
   Library: LibraryBig,
@@ -80,6 +81,7 @@ function App() {
     [mode, M] = useState(+(localStorage.view || 0)),
     [sort, S] = useState("Newest");
   const [detail, B] = useState<Book>(),
+    [handoff, setHandoff] = useState<Book>(),
     [read, A] = useState<Book>(),
     [panel, U] = useState(""),
     [note, N] = useState(""),
@@ -144,11 +146,11 @@ function App() {
   function open(b: Book) {
     B(undefined);
     U("");
-    A(b);
+    setHandoff(b);
   }
   useEffect(() => {
     function key(e: KeyboardEvent) {
-      if (read) return;
+      if (read || handoff) return;
       if ((e.ctrlKey || e.metaKey) && e.key === "k") {
         e.preventDefault();
         U("Search");
@@ -162,7 +164,7 @@ function App() {
     }
     addEventListener("keydown", key);
     return () => removeEventListener("keydown", key);
-  }, [read, busy]);
+  }, [read, busy, handoff]);
   const books = db.books.filter((b) => !b.archived);
   const current = [...books].sort((a, b) => b.touched - a.touched)[0];
   const groups = [
@@ -420,7 +422,11 @@ function App() {
                     <img src={img(current)} alt="" />
                   </button>
                   <div>
-                    <small>{current.touched ? w : "Start reading"}</small>
+                    <small>
+                      {current.touched
+                        ? "Last preview in Margivo"
+                        : "Start reading"}
+                    </small>
                     <h2>{current.title}</h2>
                     <p>{current.author}</p>
                     <div className="meter">
@@ -430,7 +436,7 @@ function App() {
                     <div className="row">
                       <button className="primary" onClick={() => open(current)}>
                         <BookOpen />
-                        {current.touched ? "Resume" : "Read"}
+                        Read with Readest
                       </button>
                       <button
                         aria-label="Book details"
@@ -629,49 +635,129 @@ function App() {
               />
             )}
           </div>
-          <h2>Readest catalog</h2>
+          <h2 id="readest-catalog" tabIndex={-1}>
+            Readest catalog
+          </h2>
           <p>
-            Add this address in Readest → Online Library. Use your Margivo
-            login. For another device, use your server’s HTTPS address.
+            In the installed Readest app, choose + → Online Library (OPDS
+            Catalogs on iOS). Add the URL below and sign in as reader with your
+            Margivo password.
           </p>
+          {["localhost", "127.0.0.1", "[::1]"].includes(location.hostname) && (
+            <p>
+              <b>This address works only on this device.</b> On a phone, use
+              your private server’s HTTPS address ending in /opds.
+            </p>
+          )}
           <input
+            aria-label="Readest catalog URL"
             readOnly
             value={location.origin + "/opds"}
             onClick={(e) => e.currentTarget.select()}
           />
           <button
-            onClick={() =>
-              navigator.clipboard
-                .writeText(location.origin + "/opds")
-                .then(() => say("Copied"))
-                .catch(() => say("Select and copy the address"))
-            }
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(location.origin + "/opds");
+                say("Copied");
+              } catch {
+                say("Select and copy the address");
+              }
+            }}
           >
             Copy OPDS URL
           </button>
+          <button
+            onClick={async () => {
+              try {
+                const response = await fetch("/opds", { cache: "no-store" });
+                const feed = new DOMParser().parseFromString(
+                  await response.text(),
+                  "application/xml",
+                );
+                if (
+                  !response.ok ||
+                  feed.documentElement.localName !== "feed" ||
+                  feed.documentElement.namespaceURI !==
+                    "http://www.w3.org/2005/Atom"
+                )
+                  throw Error();
+                const count = feed.querySelectorAll(
+                  'entry link[type="application/pdf"]',
+                ).length;
+                say(
+                  count
+                    ? "Catalog available here · " + count + " PDFs"
+                    : "Catalog available here. Import a PDF first.",
+                );
+              } catch {
+                say(
+                  "Catalog unavailable. Check your connection and sign in again.",
+                );
+              }
+            }}
+          >
+            Check catalog
+          </button>
           <p>
-            Downloads only. Reading activity below reflects the built-in viewer,
-            not Readest sessions.
+            Download a book from the catalog to read it in Readest. Progress and
+            highlights stay in the app you use to read.
           </p>
-          <h2>GitHub archive</h2>
+          {db.session && (
+            <form method="post" action="/auth/logout">
+              <h2>Owner session</h2>
+              <p>Signing out leaves offline books and drafts on this device.</p>
+              <button type="submit">Sign out</button>
+            </form>
+          )}
+          <h2>{db.sync ? "GitHub sync" : "GitHub archive"}</h2>
           <p>
             {db.configured
               ? "Repository configured"
               : "Set MARGIVO_REPO and MARGIVO_TOKEN on the server."}{" "}
             · {pending.length} pending
           </p>
-          <button
-            className="primary"
-            disabled={!db.configured || !pending.length}
-            onClick={() =>
-              work("Archiving…", async () => {
-                for (const b of pending) await api("backup/" + b.id, {});
-                say("Backup complete");
-              })
-            }
-          >
-            Back up now
-          </button>
+          {db.sync ? (
+            <>
+              <p role="status">
+                {db.sync.error ||
+                  (db.sync.running
+                    ? "Syncing…"
+                    : db.sync.last
+                      ? "Last synced " + new Date(db.sync.last).toLocaleString()
+                      : "Waiting for first sync")}
+              </p>
+              <p>
+                Every {db.sync.minutes} minutes. Readest notes and progress stay
+                in Readest.
+              </p>
+              <button
+                className="primary"
+                disabled={offline || !!busy}
+                onClick={() =>
+                  work("Syncing…", async () => {
+                    const status = await api("sync", {});
+                    say(status.error || "Sync complete");
+                  })
+                }
+              >
+                Sync now
+              </button>
+            </>
+          ) : (
+            <button
+              className="primary"
+              disabled={!db.configured || !pending.length}
+              onClick={() =>
+                work("Archiving…", async () => {
+                  for (const b of pending) await api("backup/" + b.id, {});
+                  say("Backup complete");
+                })
+              }
+            >
+              Back up now
+            </button>
+          )}
           <h2>Offline copies</h2>
           <p>
             Only save on a personal device. Cached PDFs can be opened locally
@@ -827,7 +913,7 @@ function App() {
             <div className="row">
               <button className="primary" onClick={() => open(detail)}>
                 <BookOpen />
-                Read PDF
+                Read with Readest
               </button>
               <button
                 aria-label="Favorite"
@@ -984,6 +1070,25 @@ function App() {
             )}
           </section>
         </div>
+      )}
+      {handoff && (
+        <Readest
+          book={handoff}
+          close={() => setHandoff(undefined)}
+          preview={() => {
+            A(handoff);
+            setHandoff(undefined);
+          }}
+          settings={() => {
+            setHandoff(undefined);
+            go("Settings");
+            requestAnimationFrame(() => {
+              const heading = document.getElementById("readest-catalog");
+              heading?.focus();
+              heading?.scrollIntoView({ block: "start" });
+            });
+          }}
+        />
       )}
       {read && (
         <Reader

@@ -74,6 +74,7 @@ test("duplicate detection, OPDS escaping and range across chunks", async (t) => 
     Range: "bytes=1048572-1048580",
   });
   assert.equal(r.status, 206);
+  assert.match(r.headers.get("Content-Disposition"), /filename\*=UTF-8''A%20%26%20B\.pdf/);
   assert.deepEqual(
     Buffer.from(await r.arrayBuffer()),
     bytes.subarray(1048572, 1048581),

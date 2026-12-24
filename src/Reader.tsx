@@ -11,6 +11,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { api, pdfEngine, type Book, type Reading, type Box } from "./data";
+import { FindPages } from "./FindPages";
 export default function Reader({
   book,
   close,
@@ -163,7 +164,7 @@ export default function Reader({
   }, [doc, page]);
   useEffect(() => {
     const keydown = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).tagName === "INPUT") return;
+      if ((e.target as HTMLElement).closest("input,dialog")) return;
       if (e.key === "ArrowRight") go(page + 1);
       if (e.key === "ArrowLeft") go(page - 1);
     };
@@ -189,6 +190,7 @@ export default function Reader({
           <ArrowLeft />
         </button>
         <strong>{book.title}</strong>
+        {doc && <FindPages doc={doc} go={go} />}
         <button
           aria-label="Bookmark"
           className={pins.includes(page) ? "on" : ""}

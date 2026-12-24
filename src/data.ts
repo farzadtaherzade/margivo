@@ -27,6 +27,13 @@ export type Book = {
 export type Library = {
   books: Book[];
   configured: boolean;
+  session?: boolean;
+  sync?: {
+    minutes: number;
+    running: boolean;
+    last: number | null;
+    error: string;
+  };
   settings: { widgets?: string[] };
   activity: { book: string; at: number; seconds: number; pages: number }[];
 };

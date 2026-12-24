@@ -34,8 +34,10 @@ const unpack = (b) => ({
   reading: JSON.parse(b.reading),
   metadata: undefined,
 });
-export function createApi(db, env) {
+export function createApi(db, env, services = {}) {
   const app = new Hono();
+  app.get("/healthz", (c) => c.text("ok"));
+  services.login?.(app, env);
   const stmt = (sql, ...p) =>
     p.length ? db.prepare(sql).bind(...p) : db.prepare(sql);
   const one = (...args) => stmt(...args).first();
@@ -59,6 +61,7 @@ export function createApi(db, env) {
       return c.text("Forbidden", 403);
     if (!env.MARGIVO_PASSWORD || env.MARGIVO_PASSWORD.length < 16)
       return c.text("Set a password of at least 16 characters", 503);
+    if (c.get("ownerSession")) return next();
     return basicAuth({ username: "reader", password: env.MARGIVO_PASSWORD })(
       c,
       next,
@@ -79,6 +82,8 @@ export function createApi(db, env) {
         (await one("SELECT value FROM settings WHERE id=1"))?.value || "{}",
       ),
       configured,
+      session: !!c.get("ownerSession"),
+      sync: services.sync?.status(),
     });
   });
   app.post("/api/settings", async (c) => {
@@ -227,7 +232,13 @@ export function createApi(db, env) {
     ]);
     return c.json(true);
   });
+  app.post("/api/sync", async (c) => {
+    if (!services.sync) return c.text("Automatic sync is disabled", 400);
+    await services.sync.run();
+    return c.json(services.sync.status());
+  });
   app.post("/api/backup/:id", async (c) => {
+    if (services.sync) return c.text("Use Sync now instead", 409);
     const id = c.req.param("id"),
       b = await find(id);
     if (!b || !configured)
@@ -296,9 +307,22 @@ export function createApi(db, env) {
         );
       },
     });
+    const title =
+      Array.from(
+        String(JSON.parse(b.metadata).title || "Book")
+          .replace(/[\\/:*?"<>|\x00-\x1f]/g, "_")
+          .replace(/\.pdf$/i, "")
+          .trim(),
+      )
+        .slice(0, 120)
+        .join("") || "Book";
+    const filename = encodeURIComponent(title.toWellFormed()).replace(
+      /['()*]/g,
+      (ch) => "%" + ch.charCodeAt(0).toString(16).toUpperCase(),
+    );
     return c.body(stream, range ? 206 : 200, {
       "Content-Type": "application/pdf",
-      "Content-Disposition": 'attachment; filename="' + id + '.pdf"',
+      "Content-Disposition": `attachment; filename="${id}.pdf"; filename*=UTF-8''${filename}.pdf`,
       "Accept-Ranges": "bytes",
       "Content-Length": String(end - start + 1),
     });
