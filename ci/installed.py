@@ -37,6 +37,10 @@ with sync_playwright() as pw:
   p.locator('.mg-cover').first.click(timeout=5000)
   time.sleep(9)
   snap('reader')
-  assert any('reader' in pg.url for pg in browser.contexts[0].pages)
+  p.wait_for_url('**/reader**', timeout=10000)
+  p.get_by_text('2',exact=True).first.click(timeout=5000)
+  time.sleep(3)
+  snap('page2')
+  assert '2 / 4' in p.locator('body').inner_text()
  finally:
   snap('end')
