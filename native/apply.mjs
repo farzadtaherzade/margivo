@@ -22,7 +22,7 @@ if (
     "status",
     "--porcelain",
     "--",
-    ...[page, conf, rust, win].map((p) => prefix + p),
+    ...[page, conf, rust, win, "package.json"].map((p) => prefix + p),
   ) ||
   copies.some((p) => existsSync(file("src/app/library/" + p)))
 )
@@ -68,7 +68,12 @@ delete config.bundle.windows.nsis.installerHooks;
 config.bundle.windows.nsis.installMode = "currentUser";
 const windows = JSON.parse(load(win));
 delete windows.bundle.resources;
-const lib = load(rust)
+const pkg=JSON.parse(load("package.json"));
+pkg.version=config.version;
+for (const name of Object.keys(pkg.scripts)) {
+  pkg.scripts[name]=pkg.scripts[name].replace("npx postcss ", "node ./node_modules/postcss-cli/index.js ");
+}
+const lib = load(rust).replaceAll("com.bilingify.readest",config.identifier)
   .replace(
     'let env_disable = std::env::var("READEST_DISABLE_UPDATER").is_ok();',
     "let env_disable = true;",
@@ -89,6 +94,7 @@ for (const p of copies)
     { flag: "wx" },
   );
 for (const [p, data] of [
+  ["package.json", pkg],
   [conf, config],
   [win, windows],
   [rust, lib],
