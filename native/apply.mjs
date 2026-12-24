@@ -16,7 +16,7 @@ const page = "src/app/library/page.tsx",
   conf = "src-tauri/tauri.conf.json",
   rust = "src-tauri/src/lib.rs";
 const win = "src-tauri/tauri.windows.conf.json";
-const copies = ["Margivo.tsx", "GitShelf.ts", "margivo.css"];
+const copies = ["Margivo.tsx", "GitShelf.ts", "reading.ts", "margivo.css"];
 if (
   git(
     "status",

@@ -70,8 +70,10 @@ test("round-trip Unicode and binary content and preserve state when branch moves
   );
   assert.equal((await shelf.list("/Margivo/Readest/books"))[0].name, "abc");
   assert.equal((await shelf.list("/Margivo/Readest/books/abc"))[0].path, path);
-  await assert.rejects(shelf.writeText("/Margivo/Readest/../oops", "x"));
+  const invalid = await new GitShelf("me/books", "test", send).connect();
+  await assert.rejects(invalid.writeText("/Margivo/Readest/../oops", "x"));
   deny = true;
   await assert.rejects(shelf.writeText(index, "bad"), /409/);
+  assert.throws(() => shelf.checkTransfer(), /409/);
   assert.equal(await shelf.readText(index), "کتاب");
 });

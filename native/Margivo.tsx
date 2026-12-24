@@ -6,7 +6,8 @@ import { useLibraryStore } from "@/store/libraryStore";
 import { useSettingsStore } from "@/store/settingsStore";
 import { FileSyncEngine } from "@/services/sync/file/engine";
 import { createAppLocalStore } from "@/services/sync/file/appLocalStore";
-import { GitShelf } from "./GitShelf";
+import { GitShelf, ShelfError } from "./GitShelf";
+import { percent, status } from "./reading";
 import "./margivo.css";
 
 type Props = {
@@ -18,12 +19,6 @@ type Props = {
   advanced: () => void;
 };
 const local = (book: Book) => !!(book.downloadedAt || book.filePath);
-const percent = (book: Book) =>
-  book.readingStatus === "finished"
-    ? 100
-    : book.progress?.[1]
-      ? Math.min(100, Math.round((100 * book.progress[0]) / book.progress[1]))
-      : 0;
 
 export default function Margivo({
   books,
@@ -49,11 +44,7 @@ export default function Margivo({
   const shelf = books
     .filter((b) => !b.deletedAt)
     .sort((a, b) => b.updatedAt - a.updatedAt);
-  const current =
-    shelf.find(
-      (b) =>
-        b.readingStatus === "reading" || (percent(b) > 0 && percent(b) < 100),
-    ) ?? shelf[0];
+  const current = shelf.find((b) => status(b) === "reading") ?? shelf[0];
   const results = shelf.filter(
     (b) =>
       (b.title + " " + b.author)
@@ -62,11 +53,7 @@ export default function Margivo({
       (filter === "All" ||
         (filter === "On device"
           ? local(b)
-          : filter === "Finished"
-            ? percent(b) === 100
-            : filter === "Unread"
-              ? percent(b) === 0
-              : percent(b) > 0 && percent(b) < 100)),
+          : status(b) === filter.toLowerCase())),
   );
   async function transfer(book?: Book, read = false) {
     if (busy || !appService) return;
@@ -88,7 +75,9 @@ export default function Margivo({
       localStorage.setItem("margivo.repo", repo.trim());
       if (book) {
         if (!(await engine.downloadBookFile(book)))
-          throw Error("Book file not found.");
+          throw new ShelfError(
+            "Book file not found. Sync the device with the original file first.",
+          );
         const fresh = useLibraryStore
           .getState()
           .library.find((b) => b.hash === book.hash);
@@ -106,15 +95,18 @@ export default function Margivo({
           useLibraryStore.getState().library,
           { deviceId, syncBooks: true, concurrency: 1, strategy: "silent" },
         );
+        provider.checkTransfer();
         tell(
           result.failures || result.indexPushFailed
             ? "Some changes did not sync. Check repository access and retry."
             : "Library synced.",
         );
       }
-    } catch {
+    } catch (error) {
       tell(
-        "Transfer failed. Check your connection, private repository, token and file size. Retry to refresh the remote index.",
+        error instanceof ShelfError
+          ? error.message
+          : "Transfer failed. Check your connection, private repository, token and file size. Retry to refresh the remote index.",
       );
     } finally {
       working(false);
@@ -136,9 +128,7 @@ export default function Margivo({
         <div>
           {hero && (
             <small>
-              {percent(b) > 0 && percent(b) < 100
-                ? "Continue reading"
-                : "On your shelf"}
+              {status(b) === "reading" ? "Continue reading" : "On your shelf"}
             </small>
           )}
           <button className="mg-title" onClick={() => details(b)}>
@@ -178,7 +168,9 @@ export default function Margivo({
     <section className={"mg-shell" + (dense ? " mg-dense" : "")}>
       <div className="mg-top">
         <b>Margivo</b>
-        <button onClick={advanced}>All tools</button>
+        <button disabled={busy} onClick={advanced}>
+          All tools
+        </button>
         <button className="mg-main" disabled={busy} onClick={importFiles}>
           + Import
         </button>
@@ -196,7 +188,7 @@ export default function Margivo({
           (current ? (
             <>
               {card(current, true)}
-              <h2>Also on your shelf</h2>
+              {shelf.length > 1 && <h2>Also on your shelf</h2>}
               <div className="mg-grid">
                 {shelf
                   .filter((b) => b !== current)
@@ -224,17 +216,22 @@ export default function Margivo({
               onChange={(e) => search(e.target.value)}
             />
             <div className="mg-actions">
-              {["All", "Reading", "Unread", "Finished", "On device"].map(
-                (f) => (
-                  <button
-                    key={f}
-                    aria-pressed={filter === f}
-                    onClick={() => choose(f)}
-                  >
-                    {f}
-                  </button>
-                ),
-              )}
+              {[
+                "All",
+                "Reading",
+                "Unread",
+                "Finished",
+                "Abandoned",
+                "On device",
+              ].map((f) => (
+                <button
+                  key={f}
+                  aria-pressed={filter === f}
+                  onClick={() => choose(f)}
+                >
+                  {f}
+                </button>
+              ))}
             </div>
             <div className="mg-grid">{results.map((b) => card(b))}</div>
             {!results.length && <p>No matching books.</p>}
