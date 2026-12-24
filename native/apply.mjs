@@ -16,7 +16,7 @@ const page = "src/app/library/page.tsx",
   conf = "src-tauri/tauri.conf.json",
   rust = "src-tauri/src/lib.rs";
 const win = "src-tauri/tauri.windows.conf.json";
-const copies = ["Margivo.tsx", "GitShelf.ts", "reading.ts", "margivo.css"];
+const copies = ["Margivo.tsx", "GitShelf.ts", "reading.ts", "setup.ts", "margivo.css"];
 if (
   git(
     "status",
@@ -63,7 +63,7 @@ replace(
       {advanced && showBookshelf && (`,
 );
 const config = prepare(JSON.parse(load(conf)));
-config.version = "0.1.1-alpha";
+config.version = "0.1.2-alpha";
 delete config.bundle.windows.nsis.installerHooks;
 config.bundle.windows.nsis.installMode = "currentUser";
 const windows = JSON.parse(load(win));

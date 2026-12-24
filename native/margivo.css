@@ -125,6 +125,28 @@
 .mg-settings {
   max-width: 670px;
   margin: auto;
+  padding-bottom: 28px;
+  overflow-wrap: anywhere;
+}
+.mg-step {
+  border-block-start: 1px solid #c9d8d1;
+  padding: 18px 0;
+  margin: 14px 0;
+}
+.mg-settings p,
+.mg-settings li {
+  margin: 8px 0;
+}
+.mg-settings ol {
+  list-style: decimal;
+  padding-inline-start: 22px;
+}
+.mg-settings .mg-link {
+  color: #006454;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding-inline: 0;
+  text-align: left;
 }
 .mg-shell input {
   display: block;
