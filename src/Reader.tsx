@@ -10,13 +10,18 @@ import {
   Menu,
   Trash2,
 } from "lucide-react";
-import { api, pdfEngine, type Book, type Reading, type Box } from "./data";
+import { api as serverApi, pdfEngine, type Book, type Reading, type Box } from "./data";
+import { FindPages } from "./FindPages";
 export default function Reader({
   book,
   close,
+  api = serverApi,
+  file,
 }: {
   book: Book;
   close: () => void;
+  api?: typeof serverApi;
+  file?: Blob;
 }) {
   const key = "draft:" + book.id;
   const [state, set] = useState<Reading>(
@@ -105,7 +110,7 @@ export default function Reader({
     let disposed = false;
     (async () => {
       const pdf = await pdfEngine();
-      const r = await fetch("/pdf/" + book.id + ".pdf");
+      const r = file ? new Response(file) : await fetch("/pdf/" + book.id + ".pdf");
       if (!r.ok) throw Error("PDF unavailable");
       const result = await pdf.getDocument({
         data: new Uint8Array(await r.arrayBuffer()),
@@ -163,7 +168,7 @@ export default function Reader({
   }, [doc, page]);
   useEffect(() => {
     const keydown = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).tagName === "INPUT") return;
+      if ((e.target as HTMLElement).closest("input,dialog")) return;
       if (e.key === "ArrowRight") go(page + 1);
       if (e.key === "ArrowLeft") go(page - 1);
     };
@@ -189,6 +194,7 @@ export default function Reader({
           <ArrowLeft />
         </button>
         <strong>{book.title}</strong>
+        {doc && <FindPages doc={doc} go={go} />}
         <button
           aria-label="Bookmark"
           className={pins.includes(page) ? "on" : ""}
