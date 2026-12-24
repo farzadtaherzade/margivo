@@ -27,7 +27,7 @@ jobs:
           mkdir -p src/Margivo release
           git archive HEAD | tar -x -C src/Margivo
           mv upstream src/Margivo-Native
-          tar --exclude=.git -czf release/Margivo-0.1.1-alpha-source.tar.gz -C src .
+          tar --exclude=.git -czf release/Margivo-0.1.2-alpha-source.tar.gz -C src .
       - name: Verify Android package and publish prerelease
         env:
           GH_TOKEN: ${{ github.token }}
