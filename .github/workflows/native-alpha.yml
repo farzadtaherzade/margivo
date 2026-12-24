@@ -1,0 +1,46 @@
+name: Margivo Windows alpha
+on:
+  workflow_dispatch:
+  push:
+    branches: [review/reader]
+    paths: ['native/**', '.github/workflows/native-alpha.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    env:
+      HUSKY: '0'
+      NEXT_TELEMETRY_DISABLED: '1'
+      NEXT_PUBLIC_APP_PLATFORM: tauri
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24
+      - run: node --test tests/native.mjs tests/git-shelf.mjs
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: readest/readest
+          ref: cefdc9eddc68f7d47cb32d0dd6df387fe5f6e2ca
+          path: upstream
+          persist-credentials: false
+      - run: git -C upstream submodule update --init --recursive -- packages apps/readest-app/src-tauri/plugins
+      - run: node native/apply.mjs upstream
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+        with:
+          version: 11.1.1
+      - working-directory: upstream
+        run: pnpm install --frozen-lockfile
+      - working-directory: upstream
+        run: pnpm --filter @readest/readest-app setup-vendors
+      - working-directory: upstream
+        run: pnpm tauri build --bundles nsis
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Margivo-Windows-x64-unsigned
+          path: upstream/**/bundle/nsis/*.exe
+          if-no-files-found: error
