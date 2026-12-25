@@ -1,0 +1,191 @@
+.mg-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  background: #fbfaf6;
+  color: #172725;
+  font: 16px/1.5 system-ui;
+  padding: 0 max(4%, env(safe-area-inset-left)) env(safe-area-inset-bottom);
+  --accent: #006454;
+}
+.mg-shell button {
+  min-height: 44px;
+  padding: 8px 13px;
+  border-radius: 10px;
+  font-weight: 550;
+  cursor: pointer;
+}
+.mg-shell button:focus-visible,
+.mg-shell input:focus-visible {
+  outline: 3px solid #009278;
+}
+.mg-shell button:disabled {
+  opacity: 0.55;
+}
+.mg-top,
+.mg-tabs,
+.mg-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mg-top {
+  padding: 10px 0;
+  border-bottom: 1px solid #afc8ba;
+}
+.mg-top b {
+  margin-right: auto;
+  font-size: 21px;
+  letter-spacing: -0.7px;
+}
+.mg-shell button:hover,
+.mg-shell button[aria-pressed="true"] {
+  background: #daeade;
+  color: #134639;
+}
+.mg-shell .mg-main {
+  background: var(--accent);
+  color: white;
+}
+.mg-tabs,
+.mg-actions {
+  margin: 10px 0;
+}
+.mg-scroll {
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+  padding: 8px 4px 36px;
+}
+.mg-shell h2 {
+  font:
+    normal 32px Georgia,
+    serif;
+  margin: 26px 0 16px;
+}
+.mg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 26px;
+}
+.mg-dense .mg-grid {
+  grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+}
+.mg-shell .mg-cover {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 0.71;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 4px 10px 10px 4px;
+  box-shadow: 0 10px 15px -9px #102f2980;
+}
+.mg-shell .mg-title {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+  padding: 10px 0 0;
+}
+.mg-shell small {
+  display: block;
+  color: #426156;
+  overflow-wrap: anywhere;
+}
+.mg-shell progress {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--accent);
+}
+.mg-feature {
+  display: grid;
+  grid-template-columns: clamp(110px, 22%, 190px) minmax(0, 1fr);
+  align-items: center;
+  padding: 4%;
+  gap: 6%;
+  background: #e2eee5;
+  border-radius: 18px;
+}
+.mg-feature .mg-title {
+  font:
+    normal clamp(23px, 4vw, 48px)/1.1 Georgia,
+    serif;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  margin-bottom: 12px;
+}
+.mg-shell article {
+  min-width: 0;
+}
+.mg-settings {
+  max-width: 670px;
+  margin: auto;
+  padding-bottom: 28px;
+  overflow-wrap: anywhere;
+}
+.mg-step {
+  border-block-start: 1px solid #c9d8d1;
+  padding: 18px 0;
+  margin: 14px 0;
+}
+.mg-settings p,
+.mg-settings li {
+  margin: 8px 0;
+}
+.mg-settings ol {
+  list-style: decimal;
+  padding-inline-start: 22px;
+}
+.mg-settings .mg-link {
+  color: #006454;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding-inline: 0;
+  text-align: left;
+}
+.mg-shell input {
+  display: block;
+  border: 1px solid #78968a;
+  background: #fff;
+  padding: 12px;
+  border-radius: 8px;
+  width: 100%;
+  margin: 8px 0 14px;
+}
+.mg-settings label {
+  display: block;
+  margin-top: 16px;
+}
+@media (max-width: 650px) {
+  .mg-tabs {
+    order: 3;
+    justify-content: space-around;
+    margin: 6px 0;
+  }
+  .mg-grid,
+  .mg-dense .mg-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .mg-dense .mg-cover {
+    width: 78%;
+    margin: auto;
+  }
+  .mg-shell button {
+    padding: 8px;
+  }
+  .mg-top b {
+    font-size: 18px;
+  }
+  .mg-shell {
+    font-size: 14px;
+  }
+  .mg-shell input {
+    font-size: 16px;
+  }
+}

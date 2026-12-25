@@ -1,12 +1,18 @@
 # Margivo
 
+## Native app
+
+[Download Margivo v0.1.0-alpha.2](https://github.com/farzadtaherzade/margivo/releases/tag/v0.1.0-alpha.2) for Windows x64, Linux x64 and Android ARM64. The native app uses the Readest reader and can sync directly to a private GitHub repository. See [installation and testing](ALPHA.md).
+
+## Browser edition
+
 A self-hosted PDF library for desktop and mobile browsers. Organize books, resume reading, keep bookmarks and highlights, and browse your catalog in Readest through OPDS.
 
 ## Quick start
 
 Install Git and Node.js 24.2 or newer. Run these commands in PowerShell or a terminal.
 
-    git clone https://github.com/farzadtaherzade/margivo.git
+    git clone --branch review/reader https://github.com/farzadtaherzade/margivo.git
     cd margivo
     npm ci
     npm run build
@@ -14,7 +20,7 @@ Install Git and Node.js 24.2 or newer. Run these commands in PowerShell or a ter
 
 Open [Margivo](http://127.0.0.1:8787) and sign in as **reader** with the temporary password printed in the terminal. Keep the terminal open while reading.
 
-For phone and desktop access, connect both devices to the same private HTTPS installation. The local loopback address works only on the computer running the server. GitHub backup is manual and requires a separate private repository. Never commit your library to this public code repository.
+For phone and desktop access, connect both devices to the same private HTTPS installation. The local loopback address works only on the computer running the server. Use a separate private repository for backups or optional scheduled sync. See [Self-hosting](SELFHOST.md) for owner sign-in, HTTPS and sync setup. Never commit your library to this public code repository.
 
 See [the development guide](DEVELOPMENT.md) for the application structure, test commands and roadmap.
 
@@ -24,7 +30,7 @@ Portable bundle: extract the entire folder and run Start.cmd on Windows, or run 
 
 Source bundle: run `npm ci`, `npm run check`, `npm test`, `npm run build` and `npm start`. Run `npm run portable` to recreate the portable distribution. The server and client share an origin. Opening dist/index.html directly will not work.
 
-Try four sample books from Home, then choose Import selected. The samples are original short PDFs. Book covers open the built-in viewer. The info button below a cover opens its metadata. Use Select for batch changes. Ctrl/Cmd K searches books and sections. Edit a book to assign its folder, collection or comma-separated tags. Queue supports dragging and up/down controls. Customize on Home changes widget order and visibility. Archive hides a book without erasing its data. A duplicate in Archive can be restored there.
+Try four sample books from Home, then choose Import selected. The samples are original short PDFs. Book covers open Readest options. Choose Preview in Margivo for the built-in viewer. The info button below a cover opens its metadata. Use Select for batch changes. Ctrl/Cmd K searches books and sections. Edit a book to assign its folder, collection or comma-separated tags. Queue supports dragging and up/down controls. Customize on Home changes widget order and visibility. Archive hides a book without erasing its data. A duplicate in Archive can be restored there.
 
 ## Local and offline behavior
 
@@ -42,7 +48,9 @@ Experimental Cloudflare option, from source: build the frontend, create D1 with 
 
 ## Readest
 
-In Settings, copy the OPDS URL. From another device use the actual HTTPS server URL ending in /opds. In Readest, add it as a catalog using reader and the server password. This version uses the owner password for OPDS, so use only a trusted client. The feed provides files and covers. Automatic Readest progress, notes, direct launch and activity import remain outside this build.
+Readest is the primary reading app. Select a cover and download the PDF, then import it from the + menu in Readest. On supported browsers, choose Prepare PDF for sharing, then Share PDF and select Readest if available. If already imported, resume in Readest. Margivo cannot launch a particular installed app automatically.
+
+For the entire library, choose Set up the Readest catalog. Run Check catalog in Settings, then copy the OPDS URL. From another device use the actual HTTPS server URL ending in /opds. In Readest, add it as a catalog using reader and the server password. This version uses the owner password for OPDS, so use only a trusted client. The feed provides files and covers. Automatic Readest progress, notes, direct launch and activity import remain outside this build.
 
 ## Optional private GitHub archive
 
@@ -54,4 +62,4 @@ To recover, clone your trusted private archive. From the app folder run `node se
 
 ## Current boundaries
 
-Password login only. No Google/GitHub OAuth, passkeys, background Git jobs, external metadata providers or saved smart filters yet. Each PDF has a single collection and folder. Samples and archived titles count toward storage. An interrupted upload may leave staged chunks. This is a private early release. Test a restore before trusting it with your only copy.
+Google and GitHub login and scheduled sync require the Node server. The Worker keeps password login and manual backup. Passkeys, external metadata providers and saved smart filters are not included. Each PDF has a single collection and folder. Samples and archived titles count toward storage. An interrupted upload may leave staged chunks. This is a private early release. Test a restore before trusting it with your only copy.

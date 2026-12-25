@@ -1,0 +1,35 @@
+name: Publish Margivo alpha
+on:
+  push:
+    branches: [review/reader]
+    paths: ['.github/workflows/alpha-release.yml', 'ci/release-alpha.sh']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  release:
+    if: github.repository == 'farzadtaherzade/margivo'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: readest/readest
+          ref: cefdc9eddc68f7d47cb32d0dd6df387fe5f6e2ca
+          path: upstream
+          persist-credentials: false
+      - name: Assemble corresponding source
+        run: |
+          git -C upstream submodule update --init --recursive -- packages apps/readest-app/src-tauri/plugins
+          node native/apply.mjs upstream
+          mkdir -p src/Margivo release
+          git archive HEAD | tar -x -C src/Margivo
+          mv upstream src/Margivo-Native
+          tar --exclude=.git -czf release/Margivo-0.1.0-alpha-source.tar.gz -C src .
+      - name: Check packages and publish prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: bash ci/release-alpha.sh
